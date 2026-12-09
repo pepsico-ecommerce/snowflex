@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Bug Fixes
 
-- Queries with joins no longer raise `FunctionClauseError` under `ecto_sql` 3.15, which changed a join's `on:` from a `%Ecto.Query.QueryExpr{}` to a `%Ecto.Query.BooleanExpr{}`. Both shapes are handled, so Ecto 3.13 and 3.14 keep working. ([#213](https://github.com/pepsico-ecommerce/snowflex/pull/213))
+- Queries with joins no longer raise `FunctionClauseError` under `ecto_sql` 3.15, which changed a join's `on:` from a `%Ecto.Query.QueryExpr{}` to a `%Ecto.Query.BooleanExpr{}`. Both shapes are handled, so Ecto 3.13 and 3.14 keep working. ([#214](https://github.com/pepsico-ecommerce/snowflex/pull/214))
 
 ## [1.8.0] - 2026-10-06
 
