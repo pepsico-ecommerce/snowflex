@@ -946,10 +946,14 @@ defmodule Snowflex.Ecto.Adapter.ConnectionTest do
   ## Partitions and windows
 
   describe "windows" do
+    # A bare field as over/2's first argument (`r.x |> over(...)`) trips a
+    # false "parentheses after a field access" deprecation warning in Ecto
+    # 3.15: over/2 rebuilds that argument without its `no_parens` metadata.
+    # `fragment("?", r.x)` renders the same `s0.x` without the warning.
     test "one window" do
       query =
         TestSchema
-        |> select([r], r.x |> over(partition_by: r.x))
+        |> select([r], fragment("?", r.x) |> over(partition_by: r.x))
         |> plan()
 
       assert all(query) ==
@@ -959,7 +963,11 @@ defmodule Snowflex.Ecto.Adapter.ConnectionTest do
     test "two windows" do
       query =
         TestSchema
-        |> select([r], {r.x |> over(partition_by: r.z), r.y |> over(partition_by: r.x)})
+        |> select(
+          [r],
+          {fragment("?", r.x) |> over(partition_by: r.z),
+           fragment("?", r.y) |> over(partition_by: r.x)}
+        )
         |> plan()
 
       assert all(query) ==
@@ -1024,7 +1032,7 @@ defmodule Snowflex.Ecto.Adapter.ConnectionTest do
     test "partition by and order by on window" do
       query =
         TestSchema
-        |> select([r], r.x |> over(partition_by: [r.x, r.z], order_by: r.x))
+        |> select([r], fragment("?", r.x) |> over(partition_by: [r.x, r.z], order_by: r.x))
         |> plan()
 
       assert all(query) ==

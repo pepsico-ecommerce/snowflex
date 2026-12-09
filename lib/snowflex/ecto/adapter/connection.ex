@@ -515,18 +515,26 @@ defmodule Snowflex.Ecto.Adapter.Connection do
       end)
 
     wheres =
-      for %JoinExpr{on: %QueryExpr{expr: value} = expr} <- joins,
+      for %JoinExpr{on: on} <- joins,
+          %BooleanExpr{expr: value} = expr = join_on_boolean(on),
           value != true,
-          do: expr |> Map.put(:__struct__, BooleanExpr) |> Map.put(:op, :and)
+          do: expr
 
     {[?,, ?\s | froms], wheres}
   end
+
+  # Ecto 3.15 builds a join's `on:` as a `%BooleanExpr{op: :and}`; earlier
+  # versions (still allowed by our `~> 3.13` requirement) used a `%QueryExpr{}`.
+  defp join_on_boolean(%BooleanExpr{} = on), do: on
+
+  defp join_on_boolean(%QueryExpr{} = on),
+    do: on |> Map.put(:__struct__, BooleanExpr) |> Map.put(:op, :and)
 
   defp join(%{joins: []}, _sources), do: []
 
   defp join(%{joins: joins} = query, sources) do
     Enum.map(joins, fn
-      %JoinExpr{on: %QueryExpr{expr: expr}, qual: qual, ix: ix, source: source, hints: hints} ->
+      %JoinExpr{on: %{expr: expr}, qual: qual, ix: ix, source: source, hints: hints} ->
         {join, name} = get_source(query, sources, ix, source)
 
         [
