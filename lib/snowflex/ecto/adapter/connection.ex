@@ -527,8 +527,13 @@ defmodule Snowflex.Ecto.Adapter.Connection do
   # versions (still allowed by our `~> 3.13` requirement) used a `%QueryExpr{}`.
   defp join_on_boolean(%BooleanExpr{} = on), do: on
 
-  defp join_on_boolean(%QueryExpr{} = on),
-    do: on |> Map.put(:__struct__, BooleanExpr) |> Map.put(:op, :and)
+  defp join_on_boolean(on) do
+    if Map.get(on, :__struct__) == QueryExpr do
+      on |> Map.put(:__struct__, BooleanExpr) |> Map.put(:op, :and)
+    else
+      on
+    end
+  end
 
   defp join(%{joins: []}, _sources), do: []
 
